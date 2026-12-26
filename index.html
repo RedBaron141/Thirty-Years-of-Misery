@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#112028">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://whikiaotwmdmdnhwtbqw.supabase.co; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <title>고난의 30년 · Thirty Years of Misery</title>
 <style>
@@ -59,11 +59,71 @@ p{min-height:21px;margin:11px 0 0;text-align:center;font-size:13px;color:#ffbea3
     <button type="submit"><span>게임 열기</span><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12H21M15 6L21 12 15 18"/></svg></button>
     <p id="message" role="status"></p>
     <noscript>게임을 열려면 자바스크립트를 켜 주세요.</noscript>
-  </form>
+  </form><div style="font-size:12px;color:#b9c8ce;text-align:center;line-height:1.6;word-break:keep-all">
+    <button type="button" id="wg-opt" role="switch" style="display:inline-block;width:auto;min-height:30px;border:none;margin:0;padding:4px 8px;background:none;color:#ebce99;font-size:13px;box-shadow:none;text-decoration:underline"></button>
+    <details><summary style="cursor:pointer">접속 통계 안내</summary>두 게임의 이용 현황을 위해 임의 브라우저 번호, 기기 종류, 접속 시간, 시나리오와 진행 턴을 집계합니다. 최근 90일만 표시하며 이전 기록은 다음 접속 때 삭제합니다. 비밀번호와 저장 파일은 보내지 않습니다. 통계를 꺼도 게임을 할 수 있습니다.</details></div>
 </main>
 <script>
 (()=>{
   'use strict'
+
+  let collect=false
+  const opt=document.getElementById('wg-opt')
+  function renderOpt(){
+    opt.textContent='이용 통계 공유 · '+(collect?'켜짐':'꺼짐')
+    opt.setAttribute('aria-checked',String(collect))
+  }
+  try{collect=localStorage.getItem('wg.stats.v1')!=='off'&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1'}catch{}
+  renderOpt()
+  opt.onclick=()=>{collect=!collect;renderOpt();try{localStorage.setItem('wg.stats.v1',collect?'on':'off')}catch{}}
+  // Invoked only on successful unlock. Never read the form or any saved game.
+function startStats(cfg,game,allowed){
+  if(!allowed)return
+  try {
+    let visitor=localStorage.getItem('wg.browser.v1')
+    if(!/^[a-f0-9-]{36}$/.test(visitor||'')){
+      visitor=crypto.randomUUID()
+      localStorage.setItem('wg.browser.v1',visitor)
+    }
+    const sid=crypto.randomUUID()
+    const size=Math.min(screen.width,screen.height)
+    const device=navigator.userAgentData?.mobile||matchMedia('(pointer:coarse)').matches
+      ?(size<600?'mobile':'tablet'):'desktop'
+    const el=s=>document.querySelector(s)
+    let last='',q=0,lastAction=Date.now(),lastTime=0,stopped=false
+    function sample(){
+      if(game==='1812'){
+        const turn=Number(el('#phase small')?.textContent.match(/(\d+)\s*\/\s*10/)?.[1])
+        if(el('#table:not([hidden])')&&turn>=1&&turn<=10)return ['smol',turn]
+      }else if(!document.body?.classList.contains('at-home')){
+        const c={'제국의 역습':'early','북방의 사자':'late','고난의 30년':'full'}[el('#bar .brand small')?.textContent.trim()]
+        const n=parseInt(el('#bar .round b')?.textContent)
+        if(c&&n>=1&&n<=10)return [c,n]
+      }
+      return ['',0]
+    }
+    function tick(end=false){
+      try{
+        const now=Date.now()
+        const a=!end&&!document.hidden&&now-lastAction<300000&&localStorage.getItem('wg.stats.v1')!=='off'
+        const [c,n]=sample(), tag=[a,c,n].join('.')
+        if(!a&&stopped||a&&tag===last&&now-lastTime<30000)return
+        stopped=!a;last=tag;lastTime=now
+        const body=JSON.stringify({s:sid,v:visitor,g:game,d:device,c,n,a,q:++q})
+        fetch(cfg.url+'/rest/v1/rpc/wg_ping',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+          headers:{'Content-Type':'application/json',apikey:cfg.key},body,keepalive:true,signal:AbortSignal.timeout(9000)}).catch(()=>{})
+      }catch{}
+    }
+    for(const type of ['pointerdown','keydown','wheel','pageshow'])addEventListener(type,()=>{lastAction=Date.now();if(stopped)tick()},{passive:true,capture:true})
+    addEventListener('pagehide',()=>tick(true))
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)lastAction=Date.now();tick()})
+    addEventListener('storage',event=>{if(event.key==='wg.stats.v1')tick()})
+    tick()
+    setInterval(()=>tick(),2500)
+  }catch{}
+}
+
+
   const boot={"rounds":750000,"salt":"abeTJL63wUJiJjPlcToZPw==","id":"0f978e8f524b0fada30d"}
   const form=document.querySelector('#unlock'),box=document.querySelector('#password')
   const status=document.querySelector('#message'),submit=form.querySelector('button')
@@ -124,8 +184,9 @@ p{min-height:21px;margin:11px 0 0;text-align:center;font-size:13px;color:#ffbea3
       const content=JSON.parse(new TextDecoder().decode(decrypted))
       window.loadGamePicture=media(key,content.files)
       document.open()
-      document.write(content.html)
+      document.write(content.html.replace("connect-src 'self'", "connect-src 'self' https://whikiaotwmdmdnhwtbqw.supabase.co"))
       document.close()
+      startStats({"url":"https://whikiaotwmdmdnhwtbqw.supabase.co","key":"sb_publishable_lXZWtuIFmvCYL6-eTOYQQQ_TQztJUW5"},'tym',collect)
     }catch(error){
       status.textContent=error.name==='OperationError'?'비밀번호를 확인해 주세요.':'연결 상태를 확인하고 다시 시도해 주세요.'
       box.readOnly=false

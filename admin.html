@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://whikiaotwmdmdnhwtbqw.supabase.co; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>워게임 · 통합 관리</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#192f3c;font:15px/1.55 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all;--navy:#142e3b;--line:#dedfd9;--muted:#5b6c72;--sea:#247976;--clay:#c06639;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input{border:1px solid #cfd6d4;background:#fff;padding:8px 13px;border-radius:6px;font-size:14px}button:hover,select:hover{border-color:var(--sea)}button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #d09d47;outline-offset:2px}
+a{color:#176661;text-underline-offset:4px}header{background:var(--navy);color:white;border-bottom:3px solid #bd995d}main,.head{width:min(1140px,92%);margin:auto}.head,.row,.toolbar,.brand,.legend,.tag,.tabs{display:flex;align-items:center;gap:12px}.head,.row,.toolbar{justify-content:space-between}.head{height:76px}.brand{font-size:18px;font-weight:bold;gap:14px}.brand small{display:block;font:11px Georgia;letter-spacing:2.4px;color:#dec498;margin-bottom:2px}.head button{background:#233e4d;border-color:#54707b;color:white}
+main{padding:32px 0 60px}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.5px}small,.muted,footer{color:var(--muted);font-size:13px}.toolbar,.row{flex-wrap:wrap}.toolbar{margin:22px 0 16px}.tabs{gap:4px;border-radius:8px;padding:4px;background:#e6e8e3}.tabs button{background:transparent;border:none;font-weight:bold;padding:8px 17px}.tabs button[aria-pressed=true],.primary{color:#fff;background:var(--navy);box-shadow:0 2px 4px #19344517}
+.box,.metrics{border:1px solid var(--line);background:#fff;border-radius:12px;box-shadow:0 3px 6px #16344404}.box{padding:23px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:20px 0}.metric{padding:0 24px;display:grid;gap:3px}.metric+.metric{border-left:1px solid var(--line)}.metric b{font:600 36px/1.25 system-ui;letter-spacing:-1.6px}.metric:first-child b{color:#166b60}.metric span{font-size:14px;font-weight:600}.tag{font-size:13px;color:#176654;gap:7px}.tag:before,.legend i,.dot{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#25866d}.tag:before{box-shadow:0 0 0 4px #e0f2ed}
+.grid{margin:16px 0;display:grid;grid-template-columns:2.1fr 1fr;gap:16px}.grid>*{min-width:0}.legend{font-size:13px;margin-top:16px;flex-wrap:wrap}.legend i,.dot{border-radius:2px;margin-right:6px;background:var(--sea)}.legend span+span i,.tym{background:var(--clay)}
+#chart{display:flex;align-items:end;gap:4px;height:178px;margin:22px 0 30px;border-bottom:1px solid #bac9c7;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#e6ecea calc(25% - 1px),#e6ecea 25%)}
+.col{flex:1;height:100%;min-width:0;position:relative;border:none;padding:0;display:flex;align-items:end;justify-content:center;gap:3%;background:transparent}.col:hover,.col[aria-pressed=true]{background:#1f66740c}.col i{width:33%;max-width:24px;border-radius:3px 3px 0 0}.col small{position:absolute;top:102%;font-size:12px;white-space:nowrap}.col em{font:600 12px system-ui;position:absolute;bottom:100%;color:#345460}.col:last-child small{font-weight:bold;color:var(--sea)}
+#detail{min-height:23px;color:#465f6c;font-size:13px}#breakdown{margin-top:23px}.track{height:8px;background:#edf0ed;border-radius:4px;margin:7px 0 16px}.track div{background:#457e86;border-radius:inherit;height:100%}.minor{border-top:1px solid var(--line);padding-top:14px;margin-top:24px}.minor strong{font-size:20px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;margin-top:16px}th{color:var(--muted);font-weight:500;font-size:13px;background:#f5f7f6}th,td{padding:12px 10px;border-bottom:1px solid #e4e9e7}tbody tr:last-child td{border-bottom:0}.badge{background:#e6f3ef;border-radius:5px;padding:4px 9px;color:#136c5a;font-size:13px}.wait{background:#f1eee7;color:#78603f}.empty{text-align:center;padding:35px 0;color:var(--muted)}
+footer{margin-top:18px}details{margin-top:10px}summary{cursor:pointer}details p{max-width:760px;margin-top:8px}#login{max-width:430px;margin:8vh auto;padding:32px}#login p{margin:12px 0 18px;color:var(--muted)}form{display:grid;gap:12px}input{padding:13px;width:100%}.warning{padding:12px 16px;margin-bottom:20px;border:1px solid #e4ce9c;background:#fff3d7;color:#774b19;border-radius:8px;font-size:14px}#err{color:#982c31;font-size:14px}.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#sync{font-size:13px;color:var(--muted)}#localLinks{margin:0 0 16px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.metric{padding:0 15px}.metric small{font-size:12px}.head{height:68px}main{padding-top:22px}.box{padding:18px}}
+@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr;padding:0}.metric{padding:15px 13px}.metric:nth-child(3){border-left:none}.metric:nth-child(n+3){border-top:1px solid var(--line)}.metric b{font-size:30px}.metric small{font-size:11px}.tabs{width:100%}.tabs button{flex:1;padding:9px 3px}.brand{font-size:16px;gap:8px}.brand small{font-size:9px}.brand svg{width:36px}.head button{padding:7px 9px}h1{font-size:24px}.box{padding:15px}.grid{gap:12px;margin:12px 0}.toolbar{margin:16px 0}.col small{font-size:10px}#chart{gap:1px;height:146px}.tools{gap:8px}#sync{font-size:12px}table,tbody,td,tr{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:14px 0;border-top:1px solid var(--line)}td{padding:0;border:none}td:nth-child(even){text-align:right}td:nth-child(n+5){color:var(--muted);font-size:12px}td.empty{grid-column:1/-1}.minor{margin-top:14px}#login{padding:24px 18px}.legend{gap:8px}#detail{font-size:12px}.row{gap:8px}}
+</style></head>
+<body><header><div class="head">
+<div class="brand"><svg width="45" height="49" viewBox="0 0 48 52" fill="none" stroke="#e4c182" stroke-width="1.6" aria-hidden="true"><path d="M4 5h40v23Q43 40 24 49 5 40 4 28Z M9 10h30v18Q38 37 24 44 10 37 9 28Z"/><path d="m14 15 19 19m-5 0 5-5m-18 5 19-19M15 29l5 5M24 12v7m-3-4h6"/></svg><div><small>WARGAME ARCHIVE</small>워게임 통합 관리</div></div>
+<button hidden id="lock">화면 잠금</button></div></header>
+<main>
+<section class="box" id="login"><h1>관리자 접속</h1><p>이 PC에 보관한 관리자 키를 입력해 주세요. 게임 접속 번호는 사용할 수 없습니다.</p>
+<form id="auth"><input aria-label="관리자 키" type="password" id="key" placeholder="관리자 키" autocomplete="off" required><button class="primary">현황 보기</button><span id="err" role="alert"></span></form></section>
+<section id="panel" hidden>
+<div class="warning" id="banner" hidden></div>
+<div id="localLinks" class="tools" hidden><b>로컬 게임 열기</b><a href="/1812/" target="_blank" rel="noopener">1812</a><a href="/tym/" target="_blank" rel="noopener">고난의 30년</a></div>
+<div class="row"><div><h1>플레이 현황</h1><p class="muted" id="when"></p></div><div class="tools"><span id="sync" role="status"></span><button id="reload">↻ 새로고침</button></div></div>
+<div class="toolbar"><div class="tabs" role="group" aria-label="게임 선택"><button data-game="all" aria-pressed="true">전체 게임</button><button data-game="1812" aria-pressed="false">1812</button><button data-game="tym" aria-pressed="false">고난의 30년</button></div><button id="csv">일별 통계 저장 ↓</button></div>
+<div class="metrics" id="metrics"></div>
+<div class="grid">
+<section class="box"><div class="row"><h2>일별 접속 추이</h2><select id="range" aria-label="통계 기간"><option value="7">최근 7일</option><option value="30">최근 30일</option></select></div>
+<div class="legend"><span id="nap"><i></i>1812</span><span id="tym"><i></i>고난의 30년</span><small>브라우저 수</small></div>
+<div id="chart"></div><div id="detail" aria-live="polite"></div></section>
+<section class="box"><div class="row"><h2>기기별 접속</h2><small>오늘</small></div><div id="breakdown"></div><div class="minor row"><span>평균 플레이 시간</span><strong id="avg"></strong></div><small>오늘 게임에 진입한 세션 기준</small></section>
+</div>
+<section class="box"><div class="row"><h2>현재 접속 목록</h2><span class="tag" id="status"></span></div>
+<table><thead><tr><th>게임</th><th>상태</th><th>시나리오</th><th>진행</th><th>기기</th><th>오늘 이 세션</th></tr></thead><tbody id="list"></tbody></table></section>
+<footer>한국 시간 기준 · 같은 브라우저는 전체에서 한 번만 집계합니다. 한 기기로 여러 명이 플레이해도 접속은 1건입니다.
+<details><summary>집계 기준과 제한 사항</summary><p>통계 공유를 켜고 비밀번호로 게임을 연 브라우저만 표시합니다. 게임판이 열리면 플레이 중으로 집계합니다. 한 브라우저에서 여러 게임을 열면 전체 목록에선 플레이 중인 게임을 우선합니다. 각 게임 탭에서는 따로 볼 수 있습니다.</p><p>숨긴 탭과 5분 동안 입력이 없는 화면은 제외합니다. 마지막 신호가 75초 이상 지난 경우에도 제외합니다. 플레이 시간은 약 30초마다 확인한 활동 시간의 합이며 기기 분류는 화면 크기와 터치 지원에 따른 추정입니다. 브라우저 데이터를 삭제하거나 비공개 창을 열면 별도로 집계될 수 있습니다.</p></details></footer>
+</section></main>
+<script>
+const cfg={"url":"https://whikiaotwmdmdnhwtbqw.supabase.co","key":"sb_publishable_lXZWtuIFmvCYL6-eTOYQQQ_TQztJUW5"}
+const $=id=>document.getElementById(id)
+const demo=!cfg,local=cfg?.url==='',games={'1812':'1812',tym:'고난의 30년'},scenarios={smol:'스몰렌스크 진격',early:'제국의 역습',late:'북방의 사자',full:'고난의 30년'},devices={desktop:'PC',mobile:'모바일',tablet:'태블릿'}
+let secret='',report=null,current='all',busy=false,index=29,epoch=0
+const kst=t=>new Date(t).toLocaleTimeString('ko-KR',{hour12:false,timeZone:'Asia/Seoul'})
+const format=seconds=>seconds<60?seconds+'초':Math.floor(seconds/60)+'분 '+seconds%60+'초'
+const group=()=>report.groups[current]
+const days=()=>group().history.slice(-Number($('range').value))
+function sample(){
+ const time=Date.now(),date=new Date(time+32400000).toISOString().slice(0,10)
+ const groups={}
+ for(const g of ['all','1812','tym']){
+ const sessions=[['1812','mobile','smol',3,1200],['tym','desktop','early',2,842],['tym','tablet','',0,0]].filter(r=>g==='all'||r[0]===g).map(([game,device,scenario,step,seconds])=>({game,device,scenario,step,seconds}))
+ const history=Array.from({length:30},(_,i)=>{
+   const day=new Date(Date.parse(date)-(29-i)*86400000).toISOString().slice(0,10)
+   const nap=g==='tym'?0:[3,6,7,3,8,4,6][i%7],tym=g==='1812'?0:[4,8,4,2,5,6,7][i%7]
+   return {day,nap,tym,users:nap+tym,opens:nap+tym+3}
+ })
+ const today=history.at(-1).users
+ groups[g]={history,live:{sessions,online:sessions.length,playing:sessions.filter(s=>s.step).length},stats:{today,users:g==='all'?73:g==='1812'?31:42,opens:today+3,avgtime:g==='all'?1021:sessions[0].seconds,desktop:Math.floor(today/2),mobile:Math.ceil(today/2)-1,tablet:1}}
+ }
+ return {time,date,groups}
+}
+function lock(){
+ epoch++;secret='';report=null;$('panel').hidden=$('lock').hidden=true;$('login').hidden=false;$('key').value=''
+ for(const name of ['metrics','chart','detail','breakdown','avg','list','status','sync','when'])$(name).replaceChildren()
+ $('key').focus()
+}
+function syncInfo(){
+ $('sync').textContent=demo?'예시 데이터':kst(report.time)+' 갱신 · 20초 간격'
+}
+async function update(){
+ if(busy||!demo&&!secret)return
+ const run=epoch;busy=true;$('reload').disabled=true;$('err').textContent=''
+ try{
+ let data
+ if(demo)data=sample()
+ else {
+ const res=await fetch(cfg.url+'/rest/v1/rpc/wg_report',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+  headers:{'Content-Type':'application/json',apikey:cfg.key},body:JSON.stringify({secret}),signal:AbortSignal.timeout(12000)})
+ if(!res.ok)throw Error([401,403].includes(res.status)?'key':'network')
+ data=await res.json()
+ }
+ if(run!==epoch)return
+ report=data
+ $('panel').hidden=true;render();$('login').hidden=true;$('panel').hidden=false;$('lock').hidden=demo
+ $('key').value='';syncInfo()
+ }catch(e){
+ if(run!==epoch)return
+ if(e.message==='key')lock()
+ if(!report){secret='';$('err').textContent=e.message==='key'?'관리자 키를 다시 확인해 주세요.':'통계 서버에 연결할 수 없습니다. 잠시 뒤 다시 시도해 주세요.'}
+ else{$('sync').textContent='연결 끊김 · 마지막 갱신 '+kst(report.time);$('status').textContent='이전 기록'}
+ }finally{busy=false;$('reload').disabled=false}
+}
+function render(){
+ const {stats:s,live:l}=group(),v=s||{},w=l||{}
+ $('when').textContent=report.date.replaceAll('-','. ')+' · 한국 시간'
+ $('metrics').innerHTML=[['현재 접속',w.online,'활성 브라우저'],['플레이 중',w.playing,'게임판에 진입'],['오늘 방문',v.today,'게임 열기 '+(v.opens||0)+'회'],['최근 90일',v.users,'중복 제외']].map(([label,value,sub])=>'<div class="metric"><span>'+label+'</span><b>'+(value||0)+'</b><small>'+sub+'</small></div>').join('')
+ const total=(v.desktop||0)+(v.mobile||0)+(v.tablet||0)
+ $('breakdown').innerHTML=Object.entries(devices).map(([key,title])=>{
+ const count=v[key]||0,pct=Math.round(count*100/(total||1))
+ return '<div class="row"><span>'+title+'</span><span>'+count+' <small>· '+pct+'%</small></span></div><div class="track"><div style="width:'+pct+'%"></div></div>'}).join('')
+ $('avg').textContent=format(v.avgtime||0)
+ $('status').textContent=demo?'예시 목록':(w.online||0)+'건 접속'
+ $('list').innerHTML=(w.sessions||[]).map(r=>'<tr><td><i class="dot '+(r.game==='tym'?'tym':'')+'"></i>'+games[r.game]+'</td><td><span class="badge '+(r.step?'':'wait')+'">'+(r.step?'플레이 중':'메뉴')+'</span></td><td>'+(scenarios[r.scenario]||'선택 전')+'</td><td>'+(r.step?r.step+(r.game==='1812'?'턴':'라운드'):'—')+'</td><td>'+devices[r.device]+'</td><td>'+format(r.seconds)+'</td></tr>').join('')||'<tr><td class="empty" colspan="6">현재 접속 중인 브라우저가 없습니다.</td></tr>'
+ for(const b of document.querySelectorAll('[data-game]'))b.setAttribute('aria-pressed',String(b.dataset.game===current))
+ drawChart()
+}
+function drawChart(){
+ const h=days(),small=h.length>7,top=Math.max(1,...h.flatMap(p=>[p.nap,p.tym]))
+ $('nap').hidden=current==='tym';$('tym').hidden=current==='1812'
+ $('chart').replaceChildren()
+ for(const [i,p] of h.entries()){
+ const b=document.createElement('button'),day=p.day.slice(5).replace('-','/')
+ b.className='col'
+ const caption=day+'　접속 '+p.users+'건 · 게임 열기 '+p.opens+'회'+(current==='all'?'　1812 '+p.nap+' · 고난의 30년 '+p.tym:'')
+ b.title=caption;b.setAttribute('aria-label',caption)
+ const bar=(n,color)=>'<i style="height:'+90*n/top+'%;background:var(--'+color+')"></i>'
+ b.innerHTML=(current!=='tym'?bar(p.nap,'sea'):'')+(current!=='1812'?bar(p.tym,'clay'):'')+(!small||i%6===0||i===29?'<small>'+day+'</small>':'')+(!small?'<em>'+p.users+'</em>':'')
+ const show=()=>{index=30-h.length+i;for(const col of $('chart').children)col.setAttribute('aria-pressed',String(col===b));$('detail').textContent=caption}
+ b.onclick=show;b.onfocus=show;$('chart').append(b)
+ if(index===30-h.length+i)show()
+ }
+}
+$('range').onchange=()=>{index=29;drawChart()}
+for(const b of document.querySelectorAll('[data-game]'))b.onclick=()=>{current=b.dataset.game;render()}
+$('auth').onsubmit=e=>{e.preventDefault();secret=$('key').value.trim();update()}
+$('lock').onclick=lock;$('reload').onclick=update
+$('csv').onclick=()=>{
+ const text=['날짜,접속 브라우저,1812,고난의 30년,게임 열기',...days().map(p=>[p.day,p.users,p.nap,p.tym,p.opens].join(','))].join('\r\n')
+ const a=document.createElement('a');a.download=(demo?'예시-':'')+current+'-'+report.date+'.csv';a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+if(demo||local){
+ $('banner').hidden=false;$('banner').textContent=demo?'미리보기 · 화면의 숫자는 모두 예시입니다. 실제 접속 기록과 연결되지 않았습니다.':'로컬 통계 · 아래 링크로 이 PC에서 실행한 게임만 집계합니다. GitHub Pages 접속은 포함되지 않습니다.'
+ $('localLinks').hidden=!local
+}
+if(demo)update()
+else{
+ setInterval(()=>{if(!document.hidden&&secret)update()},20000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&secret)update()})
+ addEventListener('pagehide',lock)
+}
+</script></body></html>
